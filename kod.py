@@ -15,16 +15,15 @@ st.sidebar.header("Ustawienia wyglądu")
 # 1. Kolor ubrania
 kolor_ubrania = st.sidebar.color_picker("Wybierz kolor ubrania Mikołaja", "#D90429")
 
-# 2. Poziom grzeczności (wpływa na bazowy rozmiar worka, prezenty i gwiazdki)
+# 2. Poziom grzeczności (wpływa bezpośrednio na rozmiar worka, prezenty i gwiazdki)
 poziom_grzecznosci = st.sidebar.slider("Poziom grzeczności (0 - 100%)", 0, 100, 75, 5)
 
-# 3. Mnożnik rozmiaru worka z prezentami (uzależniony bazowo od grzeczności)
-bazowy_rozmiar_worka = 0.3 + (poziom_grzecznosci / 100.0) * 1.5
-rozmiar_worka = st.sidebar.slider("Dodatkowa korekta rozmiaru worka", 0.5, 2.5, float(bazowy_rozmiar_worka), 0.1)
+# Automatyczne wyliczenie rozmiaru worka na podstawie poziomu grzeczności (brak osobnego suwaka)
+rozmiar_worka = 0.5 + (poziom_grzecznosci / 100.0) * 1.5
 
-# 4. Nowe suwaki: rozmiar brody i wlosów
-rozmiar_brody = st.sidebar.slider("Rozmiar brody", 0.3, 1.5, 0.6, 0.1)
-rozmiar_wlosow = st.sidebar.slider("Rozmiar włosów", 0.3, 1.5, 0.5, 0.1)
+# 3. Suwaki rozmiaru brody i włosów ze skorygowanym zakresem, by nie zasłaniały twarzy
+rozmiar_brody = st.sidebar.slider("Rozmiar brody", 0.3, 0.9, 0.6, 0.05)
+rozmiar_wlosow = st.sidebar.slider("Rozmiar włosów", 0.3, 0.9, 0.5, 0.05)
 
 # --- GENEROWANIE WYKRESU ---
 fig, ax = plt.subplots(figsize=(12, 9), facecolor='#050811')
@@ -56,7 +55,7 @@ def rysuj_choinke(x_offset, y_offset, skala):
         ]
         choinka_warstwa = patches.Polygon(punkty, closed=True, color='#0A361B', zorder=2)
         ax.add_patch(choinka_warstwa)
-        
+
         snieg_punkty = [
             [x_offset - szerokosc/4, y_dol + wysokosc/3],
             [x_offset + szerokosc/4, y_dol + wysokosc/3],
@@ -112,7 +111,7 @@ klamra_wew = patches.Rectangle((-0.3, -2.5), 0.6, 0.5, color='#1D1A1A', zorder=6
 ax.add_patch(klamra_zew)
 ax.add_patch(klamra_wew)
 
-# 6. RĘCE I WOREK Z PREZENTAMI (Wielkość kontrolowana suwakiem i poziomem grzeczności)
+# 6. RĘCE I WOREK Z PREZENTAMI (Rozmiar worka zależy tylko od poziomu grzeczności)
 reka_lewa = patches.Ellipse((-2.3, -1.5), 1.6, 0.8, angle=30, color=kolor_ubrania, zorder=4)
 rekawiczka_lewa = patches.Circle((-2.9, -1.9), 0.4, color='#1D1A1A', zorder=5)
 ax.add_patch(reka_lewa)
@@ -142,9 +141,9 @@ if poziom_grzecznosci > 50:
 glowa = patches.Circle((0, 1.3), 1.1, color='#FFD1A9', zorder=4)
 ax.add_patch(glowa)
 
-# Dynamiczna wielkość włosów
-wlosy_lewe = patches.Ellipse((-0.9, 1.4), rozmiar_wlosow, 0.9, angle=20, color='#FFFFFF', zorder=4)
-wlosy_prawe = patches.Ellipse((0.9, 1.4), rozmiar_wlosow, 0.9, angle=-20, color='#FFFFFF', zorder=4)
+# Włosy przesunięte lekko na zewnątrz, żeby nie nachodziły na oczy przy skalowaniu
+wlosy_lewe = patches.Ellipse((-1.0 - (rozmiar_wlosow * 0.1), 1.4), rozmiar_wlosow, 0.9, angle=20, color='#FFFFFF', zorder=4)
+wlosy_prawe = patches.Ellipse((1.0 + (rozmiar_wlosow * 0.1), 1.4), rozmiar_wlosow, 0.9, angle=-20, color='#FFFFFF', zorder=4)
 ax.add_patch(wlosy_lewe)
 ax.add_patch(wlosy_prawe)
 
@@ -170,8 +169,17 @@ ax.add_patch(brew_p)
 nos = patches.Circle((0, 1.3), 0.18, color='#E76F51', zorder=6)
 ax.add_patch(nos)
 
-# Dynamiczny rozmiar brody
-dla_brody = [(-0.6, 0.7), (0.6, 0.7), (-0.3, 0.4), (0.3, 0.4), (0, 0.1), (0, 0.8), (-0.8, 0.9), (0.8, 0.9)]
+# Broda z przesunięciem w dół przy zwiększaniu skali, chroniąc nos i oczy
+dla_brody = [
+    (-0.6, 0.7 - (rozmiar_brody * 0.15)), 
+    (0.6, 0.7 - (rozmiar_brody * 0.15)), 
+    (-0.3, 0.4 - (rozmiar_brody * 0.2)), 
+    (0.3, 0.4 - (rozmiar_brody * 0.2)), 
+    (0, 0.1 - (rozmiar_brody * 0.25)), 
+    (0, 0.8 - (rozmiar_brody * 0.1)), 
+    (-0.8, 0.9 - (rozmiar_brody * 0.1)), 
+    (0.8, 0.9 - (rozmiar_brody * 0.1))
+]
 for x_b, y_b in dla_brody:
     czesc_brody = patches.Circle((x_b, y_b), rozmiar_brody, color='#FFFFFF', zorder=5)
     ax.add_patch(czesc_brody)
