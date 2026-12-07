@@ -3,7 +3,6 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import numpy as np
 
-
 # Ustawienia strony Streamlit
 st.set_page_config(page_title="Interaktywny Mikołaj", layout="centered")
 
@@ -16,11 +15,16 @@ st.sidebar.header("Ustawienia wyglądu")
 # 1. Kolor ubrania
 kolor_ubrania = st.sidebar.color_picker("Wybierz kolor ubrania Mikołaja", "#D90429")
 
-# 2. Rozmiar worka (skala)
-rozmiar_worka = st.sidebar.slider("Rozmiar worka z prezentami", 0.5, 2.0, 1.0, 0.1)
-
-# 3. Poziom grzeczności (wpływa na liczbę prezentów/gwiazdek oraz podpis)
+# 2. Poziom grzeczności (wpływa na bazowy rozmiar worka, prezenty i gwiazdki)
 poziom_grzecznosci = st.sidebar.slider("Poziom grzeczności (0 - 100%)", 0, 100, 75, 5)
+
+# 3. Mnożnik rozmiaru worka z prezentami (uzależniony bazowo od grzeczności)
+bazowy_rozmiar_worka = 0.3 + (poziom_grzecznosci / 100.0) * 1.5
+rozmiar_worka = st.sidebar.slider("Dodatkowa korekta rozmiaru worka", 0.5, 2.5, float(bazowy_rozmiar_worka), 0.1)
+
+# 4. Nowe suwaki: rozmiar brody i wlosów
+rozmiar_brody = st.sidebar.slider("Rozmiar brody", 0.3, 1.5, 0.6, 0.1)
+rozmiar_wlosow = st.sidebar.slider("Rozmiar włosów", 0.3, 1.5, 0.5, 0.1)
 
 # --- GENEROWANIE WYKRESU ---
 fig, ax = plt.subplots(figsize=(12, 9), facecolor='#050811')
@@ -32,7 +36,7 @@ ax.add_patch(ksiezyc)
 
 # Dodanie gwiazdek i śniegu - liczba zależna od poziomu grzeczności
 np.random.seed(42)
-liczba_gwiazdek = 50 + int(poziom_grzecznosci * 2) # Im grzeczniejszy, tym bardziej rozgwieżdżona noc!
+liczba_gwiazdek = 50 + int(poziom_grzecznosci * 2)
 gx = np.random.uniform(-12, 12, liczba_gwiazdek)
 gy = np.random.uniform(-4, 9, liczba_gwiazdek)
 ax.scatter(gx, gy, color='#FFFFFF', s=np.random.uniform(5, 30, liczba_gwiazdek), alpha=0.85, zorder=2)
@@ -108,7 +112,7 @@ klamra_wew = patches.Rectangle((-0.3, -2.5), 0.6, 0.5, color='#1D1A1A', zorder=6
 ax.add_patch(klamra_zew)
 ax.add_patch(klamra_wew)
 
-# 6. RĘCE I WOREK Z PREZENTAMI (Wielkość kontrolowana suwakiem)
+# 6. RĘCE I WOREK Z PREZENTAMI (Wielkość kontrolowana suwakiem i poziomem grzeczności)
 reka_lewa = patches.Ellipse((-2.3, -1.5), 1.6, 0.8, angle=30, color=kolor_ubrania, zorder=4)
 rekawiczka_lewa = patches.Circle((-2.9, -1.9), 0.4, color='#1D1A1A', zorder=5)
 ax.add_patch(reka_lewa)
@@ -138,8 +142,9 @@ if poziom_grzecznosci > 50:
 glowa = patches.Circle((0, 1.3), 1.1, color='#FFD1A9', zorder=4)
 ax.add_patch(glowa)
 
-wlosy_lewe = patches.Ellipse((-0.9, 1.4), 0.5, 0.9, angle=20, color='#FFFFFF', zorder=4)
-wlosy_prawe = patches.Ellipse((0.9, 1.4), 0.5, 0.9, angle=-20, color='#FFFFFF', zorder=4)
+# Dynamiczna wielkość włosów
+wlosy_lewe = patches.Ellipse((-0.9, 1.4), rozmiar_wlosow, 0.9, angle=20, color='#FFFFFF', zorder=4)
+wlosy_prawe = patches.Ellipse((0.9, 1.4), rozmiar_wlosow, 0.9, angle=-20, color='#FFFFFF', zorder=4)
 ax.add_patch(wlosy_lewe)
 ax.add_patch(wlosy_prawe)
 
@@ -165,9 +170,10 @@ ax.add_patch(brew_p)
 nos = patches.Circle((0, 1.3), 0.18, color='#E76F51', zorder=6)
 ax.add_patch(nos)
 
+# Dynamiczny rozmiar brody
 dla_brody = [(-0.6, 0.7), (0.6, 0.7), (-0.3, 0.4), (0.3, 0.4), (0, 0.1), (0, 0.8), (-0.8, 0.9), (0.8, 0.9)]
 for x_b, y_b in dla_brody:
-    czesc_brody = patches.Circle((x_b, y_b), 0.6, color='#FFFFFF', zorder=5)
+    czesc_brody = patches.Circle((x_b, y_b), rozmiar_brody, color='#FFFFFF', zorder=5)
     ax.add_patch(czesc_brody)
 
 was_l = patches.Ellipse((-0.3, 1.1), 0.6, 0.25, angle=-10, color='#FFFFFF', zorder=6)
