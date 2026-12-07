@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import numpy as np
 
+
 # Ustawienia strony Streamlit
 st.set_page_config(page_title="Interaktywny Mikołaj", layout="centered")
 
